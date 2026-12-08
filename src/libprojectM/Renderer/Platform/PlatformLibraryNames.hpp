@@ -39,6 +39,8 @@ static constexpr std::array<const char*, 6> kAllEglModuleNames = {
 
 #elif defined(__APPLE__)
 
+#include <TargetConditionals.h>
+
 // macOS GL/EGL library name candidates
 // macOS native OpenGL uses CGL (OpenGL.framework). ANGLE (and other portability layers).
 // commonly provide EGL/GLES dylibs in the application bundle / @rpath.
@@ -55,6 +57,11 @@ constexpr std::array<const char*, 2> kNativeGlNames = {
     "/System/Library/Frameworks/OpenGL.framework/OpenGL",
     nullptr};
 
+#if TARGET_OS_IPHONE
+constexpr std::array<const char*, 2> kNativeGlesNames = {
+    "/System/Library/Frameworks/OpenGLES.framework/OpenGLES",
+    nullptr};
+#else
 constexpr std::array<const char*, 7> kNativeGlesNames = {
     "@rpath/libGLESv3.dylib",
     "@rpath/libGLESv2.dylib",
@@ -63,6 +70,7 @@ constexpr std::array<const char*, 7> kNativeGlesNames = {
     "libGLESv2.dylib",
     "libGLESv2_with_capture.dylib",
     nullptr};
+#endif
 
 #elif defined(__ANDROID__)
 

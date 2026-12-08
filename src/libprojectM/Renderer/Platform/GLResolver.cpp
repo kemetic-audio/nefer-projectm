@@ -17,6 +17,10 @@
 
 #endif
 
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#endif
+
 #ifdef __EMSCRIPTEN__
 
 #include <emscripten/html5.h>
@@ -840,6 +844,7 @@ void GLResolver::ResolveProviderFunctions(ResolverState& state)
         }
     }
 #elif defined(__APPLE__)
+#if TARGET_OS_OSX
     using CglGetCurrentContextFn = void* (*) ();
 
     {
@@ -850,6 +855,7 @@ void GLResolver::ResolveProviderFunctions(ResolverState& state)
             LOG_INFO(std::string("[GLResolver] ") + reason);
         }
     }
+#endif
 
 #elif !defined(__ANDROID__)
     // GLX
@@ -929,7 +935,7 @@ auto GLResolver::ProbeCurrentContext(const ResolverState& state) -> CurrentConte
     }
 
 #elif defined(__APPLE__)
-
+#if TARGET_OS_OSX
     // CGL (macOS native OpenGL)
     result.cglLibOpened = state.m_glLib.IsOpen();
 
@@ -938,6 +944,17 @@ auto GLResolver::ProbeCurrentContext(const ResolverState& state) -> CurrentConte
         result.cglAvailable = true;
         result.cglCurrent = state.m_cglGetCurrentContext() != nullptr;
     }
+#else
+    result.cglLibOpened = state.m_glLib.IsOpen();
+    using GlGetStringFn = const unsigned char* (*)(unsigned int);
+    std::string iosReason;
+    auto glGetStringFn = GetProcAddressFromLibraryFallback<GlGetStringFn>(state.m_glLib, "glGetString", iosReason);
+    if (glGetStringFn != nullptr)
+    {
+        result.cglAvailable = true;
+        result.cglCurrent = glGetStringFn(0x1F02) != nullptr;
+    }
+#endif
 
 #elif !defined(__ANDROID__)
 
