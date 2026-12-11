@@ -287,15 +287,8 @@ void VertexBuffer<VT>::Update()
         return;
     }
 
-    if (m_vboSize == m_vertices.size())
-    {
-        glBufferSubData(GL_ARRAY_BUFFER, 0, static_cast<GLsizei>(sizeof(VT) * m_vertices.size()), m_vertices.data());
-    }
-    else
-    {
-        glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizei>(sizeof(VT) * m_vertices.size()), m_vertices.data(), VertexBufferUsageToGL(m_vboUsage));
-        m_vboSize = m_vertices.size();
-    }
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizei>(sizeof(VT) * m_vertices.size()), m_vertices.data(), VertexBufferUsageToGL(m_vboUsage));
+    m_vboSize = m_vertices.size();
 }
 
 template<class VT>
